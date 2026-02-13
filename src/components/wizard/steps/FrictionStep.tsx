@@ -1,43 +1,30 @@
-import { motion } from 'framer-motion';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import { useWizardStore } from '@/store/wizardStore';
-import { Percent, DollarSign } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 
 export function FrictionStep() {
   const { frictionData, setFrictionData } = useWizardStore();
 
+  const totalFriction = frictionData.slippage + frictionData.commission;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 }}
-      className="space-y-6"
-    >
-      <div className="text-center space-y-2">
-        <h2 className="text-2xl font-bold text-foreground">Trading Friction</h2>
-        <p className="text-muted-foreground">
-          Configure transaction costs and slippage for realistic backtests
+    <div className="space-y-8 flex-1">
+      <div>
+        <h2 className="text-2xl font-semibold text-foreground">Trading Friction</h2>
+        <p className="text-base text-muted-foreground mt-2">
+          Configure transaction costs for realistic backtests
         </p>
       </div>
 
       <div className="space-y-6">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="bg-card rounded-xl border border-border p-6 space-y-4"
-        >
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Percent className="w-5 h-5 text-primary" />
-            </div>
+        <div className="rounded border border-border p-5 space-y-5">
+          <div className="flex items-center justify-between">
             <div>
-              <Label className="text-base">Slippage</Label>
-              <p className="text-xs text-muted-foreground">Price movement during execution</p>
+              <Label className="text-base font-medium">Slippage</Label>
+              <p className="text-sm text-muted-foreground mt-0.5">Price movement during execution</p>
             </div>
-            <span className="ml-auto text-2xl font-bold text-primary font-mono">
+            <span className="text-xl font-semibold text-foreground font-mono">
               {frictionData.slippage.toFixed(2)}%
             </span>
           </div>
@@ -50,28 +37,20 @@ export function FrictionStep() {
             step={1}
           />
 
-          <div className="flex justify-between text-xs text-muted-foreground">
+          <div className="flex justify-between text-sm text-muted-foreground">
             <span>0%</span>
             <span>0.25%</span>
             <span>0.50%</span>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="bg-card rounded-xl border border-border p-6 space-y-4"
-        >
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center">
-              <DollarSign className="w-5 h-5 text-success" />
-            </div>
+        <div className="rounded border border-border p-5 space-y-5">
+          <div className="flex items-center justify-between">
             <div>
-              <Label className="text-base">Commission</Label>
-              <p className="text-xs text-muted-foreground">Per-trade transaction fee</p>
+              <Label className="text-base font-medium">Commission</Label>
+              <p className="text-sm text-muted-foreground mt-0.5">Per-trade transaction fee</p>
             </div>
-            <span className="ml-auto text-2xl font-bold text-success font-mono">
+            <span className="text-xl font-semibold text-foreground font-mono">
               {frictionData.commission.toFixed(2)}%
             </span>
           </div>
@@ -84,27 +63,27 @@ export function FrictionStep() {
             step={1}
           />
 
-          <div className="flex justify-between text-xs text-muted-foreground">
+          <div className="flex justify-between text-sm text-muted-foreground">
             <span>0%</span>
             <span>0.10%</span>
             <span>0.20%</span>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="bg-warning/10 border border-warning/30 rounded-xl p-4"
-        >
-          <p className="text-sm text-warning">
-            <strong>Total friction per trade:</strong>{' '}
-            <span className="font-mono">
-              {(frictionData.slippage + frictionData.commission).toFixed(2)}%
+        <div className="rounded border border-foreground bg-foreground p-5">
+          <div className="flex items-center gap-4">
+            <AlertTriangle className="w-5 h-5 text-background" />
+            <div className="flex-1">
+              <p className="text-base text-background">
+                Total friction per trade
+              </p>
+            </div>
+            <span className="text-xl font-semibold text-background font-mono">
+              {totalFriction.toFixed(2)}%
             </span>
-          </p>
-        </motion.div>
+          </div>
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

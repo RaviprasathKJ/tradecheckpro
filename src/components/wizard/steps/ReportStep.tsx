@@ -1,107 +1,108 @@
-import { motion } from 'framer-motion';
-import { TrendingUp, Shield, Activity, Target } from 'lucide-react';
+import { TrendingUp, Target, Activity, Shield, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { PlaceholderChart } from '../PlaceholderChart';
 import { PlaceholderTable } from '../PlaceholderTable';
 import { useWizardStore } from '@/store/wizardStore';
+import { cn } from '@/lib/utils';
 
 const metrics = [
-  { label: 'Total Return', value: '+42.8%', icon: TrendingUp, color: 'text-success' },
-  { label: 'Sharpe Ratio', value: '1.84', icon: Target, color: 'text-primary' },
-  { label: 'Max Drawdown', value: '-12.3%', icon: Activity, color: 'text-destructive' },
-  { label: 'Win Rate', value: '67%', icon: Shield, color: 'text-warning' },
+  { label: 'Total Return', value: '+42.8%', icon: TrendingUp, positive: true },
+  { label: 'Sharpe Ratio', value: '1.84', icon: Target },
+  { label: 'Max Drawdown', value: '-12.3%', icon: Activity, negative: true },
+  { label: 'Win Rate', value: '67%', icon: Shield },
 ];
 
 const performanceData = [
-  ['January', 8.2],
-  ['February', -2.1],
-  ['March', 12.5],
-  ['April', 5.7],
-  ['May', -4.3],
-  ['June', 15.8],
+  ['January', '+8.2%'],
+  ['February', '-2.1%'],
+  ['March', '+12.5%'],
+  ['April', '+5.7%'],
+  ['May', '-4.3%'],
+  ['June', '+15.8%'],
 ];
 
 export function ReportStep() {
   const { strategyData, splitData, regimeData, frictionData } = useWizardStore();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 }}
-      className="space-y-6"
-    >
-      <div className="text-center space-y-2">
-        <h2 className="text-2xl font-bold text-foreground">Backtest Report</h2>
-        <p className="text-muted-foreground">
-          Performance summary for {strategyData.name || 'your strategy'}
+    <div className="space-y-6 flex-1">
+      <div>
+        <h2 className="text-2xl font-semibold text-foreground">Backtest Report</h2>
+        <p className="text-base text-muted-foreground mt-2">
+          Results for {strategyData.name || 'your strategy'}
         </p>
       </div>
 
-      {/* Key Metrics */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {metrics.map((metric, index) => {
+      <div className="grid grid-cols-2 gap-4">
+        {metrics.map((metric) => {
           const Icon = metric.icon;
           return (
-            <motion.div
+            <div
               key={metric.label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              className="bg-card border border-border rounded-xl p-4"
+              className={cn(
+                'rounded border p-4',
+                metric.positive ? 'border-foreground bg-foreground' : 'border-border'
+              )}
             >
               <div className="flex items-center gap-2 mb-2">
-                <Icon className={`w-4 h-4 ${metric.color}`} />
-                <span className="text-xs text-muted-foreground">{metric.label}</span>
+                <Icon className={cn(
+                  'w-4 h-4',
+                  metric.positive ? 'text-background' : 'text-muted-foreground'
+                )} />
+                <span className={cn(
+                  'text-sm',
+                  metric.positive ? 'text-background/70' : 'text-muted-foreground'
+                )}>
+                  {metric.label}
+                </span>
               </div>
-              <p className={`text-2xl font-bold font-mono ${metric.color}`}>{metric.value}</p>
-            </motion.div>
+              <div className="flex items-center gap-1">
+                <p className={cn(
+                  'text-2xl font-semibold font-mono',
+                  metric.positive ? 'text-background' : 
+                  metric.negative ? 'text-destructive' : 'text-foreground'
+                )}>
+                  {metric.value}
+                </p>
+                {metric.positive && <ArrowUpRight className="w-5 h-5 text-background" />}
+                {metric.negative && <ArrowDownRight className="w-5 h-5 text-destructive" />}
+              </div>
+            </div>
           );
         })}
       </div>
 
-      {/* Equity Curve */}
-      <PlaceholderChart title="Equity Curve" type="area" height={180} />
+      <PlaceholderChart title="Equity Curve" type="area" height={160} />
 
-      {/* Monthly Returns Table */}
       <PlaceholderTable
         title="Monthly Performance"
         columns={['Month', 'Return']}
         rows={performanceData}
       />
 
-      {/* Survivability Summary */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-        className="bg-gradient-to-br from-primary/10 to-success/10 border border-primary/30 rounded-xl p-6"
-      >
-        <h4 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-          <Shield className="w-5 h-5 text-primary" />
-          Survivability Summary
+      <div className="rounded border border-border p-5">
+        <h4 className="font-medium text-foreground mb-4 flex items-center gap-2 text-base">
+          <Shield className="w-5 h-5 text-muted-foreground" />
+          Configuration Summary
         </h4>
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <span className="text-muted-foreground">Train/Test Split:</span>
-            <span className="ml-2 font-mono text-foreground">{splitData.trainRatio}/{splitData.testRatio}</span>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-base">
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Split</span>
+            <span className="font-mono">{splitData.trainRatio}/{splitData.testRatio}</span>
           </div>
-          <div>
-            <span className="text-muted-foreground">Market Regime:</span>
-            <span className="ml-2 font-mono text-foreground capitalize">{regimeData.regime}</span>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Regime</span>
+            <span className="capitalize">{regimeData.regime}</span>
           </div>
-          <div>
-            <span className="text-muted-foreground">Total Friction:</span>
-            <span className="ml-2 font-mono text-foreground">
-              {(frictionData.slippage + frictionData.commission).toFixed(2)}%
-            </span>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Friction</span>
+            <span className="font-mono">{(frictionData.slippage + frictionData.commission).toFixed(2)}%</span>
           </div>
-          <div>
-            <span className="text-muted-foreground">Survival Score:</span>
-            <span className="ml-2 font-mono text-success font-bold">87/100</span>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Score</span>
+            <span className="font-semibold text-success">87/100</span>
           </div>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }

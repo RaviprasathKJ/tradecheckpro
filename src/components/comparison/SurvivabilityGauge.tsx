@@ -1,28 +1,14 @@
-import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 interface SurvivabilityGaugeProps {
   score: number;
   label: string;
-  color: 'primary' | 'success';
+  variant: 'primary' | 'secondary';
 }
 
-export function SurvivabilityGauge({ score, label, color }: SurvivabilityGaugeProps) {
+export function SurvivabilityGauge({ score, label, variant }: SurvivabilityGaugeProps) {
   const circumference = 2 * Math.PI * 45;
   const strokeDashoffset = circumference - (score / 100) * circumference;
-
-  const colorClasses = {
-    primary: {
-      stroke: 'stroke-primary',
-      text: 'text-primary',
-      glow: 'drop-shadow-[0_0_15px_hsl(var(--primary)/0.5)]',
-    },
-    success: {
-      stroke: 'stroke-success',
-      text: 'text-success',
-      glow: 'drop-shadow-[0_0_15px_hsl(var(--success)/0.5)]',
-    },
-  };
 
   const getScoreLabel = (score: number) => {
     if (score >= 80) return 'Excellent';
@@ -32,59 +18,50 @@ export function SurvivabilityGauge({ score, label, color }: SurvivabilityGaugePr
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.5, type: 'spring' }}
-      className="flex flex-col items-center"
-    >
+    <div className="flex flex-col items-center">
       <div className="relative w-32 h-32">
         <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-          {/* Background circle */}
           <circle
             cx="50"
             cy="50"
             r="45"
             fill="none"
             stroke="hsl(var(--border))"
-            strokeWidth="8"
+            strokeWidth="6"
           />
-          {/* Progress circle */}
-          <motion.circle
+          <circle
             cx="50"
             cy="50"
             r="45"
             fill="none"
-            strokeWidth="8"
+            strokeWidth="6"
             strokeLinecap="round"
-            className={cn(colorClasses[color].stroke, colorClasses[color].glow)}
-            initial={{ strokeDashoffset: circumference }}
-            animate={{ strokeDashoffset }}
-            transition={{ duration: 1.5, ease: 'easeOut', delay: 0.2 }}
+            stroke={variant === 'primary' ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))'}
             style={{
               strokeDasharray: circumference,
+              strokeDashoffset,
             }}
           />
         </svg>
-        {/* Score text */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className={cn('text-3xl font-bold font-mono', colorClasses[color].text)}
-          >
+          <span className={cn(
+            'text-3xl font-semibold font-mono',
+            variant === 'primary' ? 'text-foreground' : 'text-muted-foreground'
+          )}>
             {score}
-          </motion.span>
-          <span className="text-xs text-muted-foreground">/100</span>
+          </span>
+          <span className="text-sm text-muted-foreground">/100</span>
         </div>
       </div>
       <div className="mt-3 text-center">
-        <p className="text-sm font-medium text-foreground">{label}</p>
-        <p className={cn('text-xs font-medium', colorClasses[color].text)}>
+        <p className="text-base font-medium text-foreground">{label}</p>
+        <p className={cn(
+          'text-sm font-medium',
+          variant === 'primary' ? 'text-foreground' : 'text-muted-foreground'
+        )}>
           {getScoreLabel(score)}
         </p>
       </div>
-    </motion.div>
+    </div>
   );
 }

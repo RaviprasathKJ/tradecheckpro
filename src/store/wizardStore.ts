@@ -8,6 +8,8 @@ export type WizardStep =
   | "friction"
   | "report";
 
+export type FileType = "csv" | "xlsx" | "json" | null;
+
 const STEPS: WizardStep[] = [
   "upload",
   "strategy",
@@ -25,22 +27,29 @@ interface WizardState {
   uploadData: {
     fileObj: File | null;
     fileName: string | null;
-    fileSize: number | null;
+    fileSize: string | null;
+    fileType: FileType;
+    parsedData: Record<string, unknown>[] | null;
+    rowCount: number | null;
+    columnCount: number | null;
+    columns: string[] | null;
     validated: boolean;
+    error: string | null;
   };
 
   strategyData: {
-    id: string; // e.g. 'momentum'
-    name: string; // user label
-    family: "rule" | "ml"; // good for backend branching
+    id: string;
+    name: string;
+    type: string;
   };
+
   splitData: {
     trainRatio: number;
     testRatio: number;
   };
 
   regimeData: {
-    k: number; // number of regimes (clusters)
+    regime: string;
   };
 
   frictionData: {
@@ -58,7 +67,7 @@ interface WizardState {
   setRegimeData: (data: Partial<WizardState["regimeData"]>) => void;
   setFrictionData: (data: Partial<WizardState["frictionData"]>) => void;
 
-  getPayload: () => any;
+  getPayload: () => unknown;
 
   reset: () => void;
 }
@@ -72,13 +81,19 @@ export const useWizardStore = create<WizardState>((set, get) => ({
     fileObj: null,
     fileName: null,
     fileSize: null,
+    fileType: null,
+    parsedData: null,
+    rowCount: null,
+    columnCount: null,
+    columns: null,
     validated: false,
+    error: null,
   },
 
   strategyData: {
     id: "",
     name: "",
-    family: "rule",
+    type: "",
   },
 
   splitData: {
@@ -87,7 +102,7 @@ export const useWizardStore = create<WizardState>((set, get) => ({
   },
 
   regimeData: {
-    k: 3,
+    regime: "bull",
   },
 
   frictionData: {
@@ -162,11 +177,17 @@ export const useWizardStore = create<WizardState>((set, get) => ({
         fileObj: null,
         fileName: null,
         fileSize: null,
+        fileType: null,
+        parsedData: null,
+        rowCount: null,
+        columnCount: null,
+        columns: null,
         validated: false,
+        error: null,
       },
-      strategyData: { id: "", name: "", family: "rule" },
+      strategyData: { id: "", name: "", type: "" },
       splitData: { trainRatio: 70, testRatio: 30 },
-      regimeData: { k: 3 },
+      regimeData: { regime: "bull" },
       frictionData: { slippage: 0.1, commission: 0.01 },
     }),
 }));

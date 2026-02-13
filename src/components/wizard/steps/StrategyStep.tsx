@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { TrendingUp, ArrowUpDown, BarChart3, Waves } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,79 +15,68 @@ export function StrategyStep() {
   const { strategyData, setStrategyData } = useWizardStore();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 }}
-      className="space-y-6"
-    >
-      <div className="text-center space-y-2">
-        <h2 className="text-2xl font-bold text-foreground">Select Strategy</h2>
-        <p className="text-muted-foreground">
-          Choose your trading strategy and configure parameters
+    <div className="space-y-8 flex-1">
+      <div>
+        <h2 className="text-2xl font-semibold text-foreground">Select Strategy</h2>
+        <p className="text-base text-muted-foreground mt-2">
+          Choose your trading strategy type
         </p>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="strategy-name">Strategy Name</Label>
+          <Label htmlFor="strategy-name" className="text-base font-medium">Strategy Name</Label>
           <Input
             id="strategy-name"
-            placeholder="My Alpha Strategy"
+            placeholder="My Strategy"
             value={strategyData.name}
             onChange={(e) => setStrategyData({ name: e.target.value })}
-            className="bg-secondary border-border"
+            className="h-12 text-base"
           />
         </div>
 
         <div className="space-y-3">
-          <Label>Strategy Type</Label>
+          <Label className="text-base font-medium">Strategy Type</Label>
           <div className="grid grid-cols-2 gap-3">
             {strategies.map((strategy) => {
               const Icon = strategy.icon;
               const isSelected = strategyData.type === strategy.id;
 
               return (
-                <motion.button
+                <button
                   key={strategy.id}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
                   onClick={() => setStrategyData({ type: strategy.id })}
                   className={cn(
-                    'relative p-4 rounded-xl border-2 transition-all duration-200 text-left',
+                    'p-4 rounded border text-left',
                     isSelected
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border bg-card hover:border-primary/50'
+                      ? 'border-foreground bg-foreground text-background'
+                      : 'border-border hover:border-foreground'
                   )}
                 >
                   <div className="flex items-start gap-3">
                     <div
                       className={cn(
-                        'w-10 h-10 rounded-lg flex items-center justify-center',
-                        isSelected ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground'
+                        'w-10 h-10 rounded flex items-center justify-center',
+                        isSelected ? 'bg-background/20' : 'bg-muted'
                       )}
                     >
-                      <Icon className="w-5 h-5" />
+                      <Icon className={cn('w-5 h-5', isSelected ? 'text-background' : 'text-muted-foreground')} />
                     </div>
                     <div>
-                      <p className="font-medium text-foreground">{strategy.label}</p>
-                      <p className="text-xs text-muted-foreground">{strategy.description}</p>
+                      <p className={cn('font-medium text-base', isSelected ? 'text-background' : 'text-foreground')}>
+                        {strategy.label}
+                      </p>
+                      <p className={cn('text-sm mt-0.5', isSelected ? 'text-background/70' : 'text-muted-foreground')}>
+                        {strategy.description}
+                      </p>
                     </div>
                   </div>
-                  {isSelected && (
-                    <motion.div
-                      layoutId="strategySelected"
-                      className="absolute inset-0 border-2 border-primary rounded-xl"
-                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                </motion.button>
+                </button>
               );
             })}
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

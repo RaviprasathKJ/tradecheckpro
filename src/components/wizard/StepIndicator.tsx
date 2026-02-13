@@ -1,15 +1,14 @@
-import { motion } from 'framer-motion';
-import { Check, Upload, Target, Split, Activity, Zap, FileText } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { WIZARD_STEPS, WizardStep } from '@/store/wizardStore';
 
-const stepConfig: Record<WizardStep, { label: string; icon: React.ReactNode }> = {
-  upload: { label: 'Upload', icon: <Upload className="w-4 h-4" /> },
-  strategy: { label: 'Strategy', icon: <Target className="w-4 h-4" /> },
-  split: { label: 'Split', icon: <Split className="w-4 h-4" /> },
-  regime: { label: 'Regime', icon: <Activity className="w-4 h-4" /> },
-  friction: { label: 'Friction', icon: <Zap className="w-4 h-4" /> },
-  report: { label: 'Report', icon: <FileText className="w-4 h-4" /> },
+const stepLabels: Record<WizardStep, string> = {
+  upload: 'Upload',
+  strategy: 'Strategy',
+  split: 'Split',
+  regime: 'Regime',
+  friction: 'Friction',
+  report: 'Report',
 };
 
 interface StepIndicatorProps {
@@ -17,50 +16,46 @@ interface StepIndicatorProps {
   stepIndex: number;
 }
 
-export function StepIndicator({ currentStep, stepIndex }: StepIndicatorProps) {
+export function StepIndicator({ stepIndex }: StepIndicatorProps) {
   return (
-    <div className="flex items-center justify-center gap-2 py-8 px-4">
+    <div className="flex items-center py-5">
       {WIZARD_STEPS.map((step, index) => {
-        const isActive = step === currentStep;
+        const isActive = index === stepIndex;
         const isCompleted = index < stepIndex;
-        const config = stepConfig[step];
 
         return (
-          <div key={step} className="flex items-center">
-            <motion.div
-              initial={false}
-              animate={{
-                scale: isActive ? 1 : 0.9,
-                opacity: isActive || isCompleted ? 1 : 0.4,
-              }}
-              className={cn(
-                'relative flex items-center gap-2 px-4 py-2 rounded-full transition-colors duration-300',
-                isActive && 'bg-primary text-primary-foreground',
-                isCompleted && 'bg-success/20 text-success',
-                !isActive && !isCompleted && 'bg-secondary text-muted-foreground'
-              )}
-            >
-              {isCompleted ? (
-                <Check className="w-4 h-4" />
-              ) : (
-                config.icon
-              )}
-              <span className="text-sm font-medium hidden sm:inline">
-                {config.label}
+          <div key={step} className="flex items-center flex-1 last:flex-none">
+            <div className="flex items-center gap-3">
+              <div
+                className={cn(
+                  'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium border-2',
+                  isCompleted && 'bg-foreground border-foreground text-background',
+                  isActive && 'bg-background border-foreground text-foreground',
+                  !isActive && !isCompleted && 'bg-background border-border text-muted-foreground'
+                )}
+              >
+                {isCompleted ? (
+                  <Check className="w-4 h-4" strokeWidth={2.5} />
+                ) : (
+                  index + 1
+                )}
+              </div>
+              <span
+                className={cn(
+                  'text-base hidden sm:block',
+                  isActive && 'text-foreground font-medium',
+                  isCompleted && 'text-foreground',
+                  !isActive && !isCompleted && 'text-muted-foreground'
+                )}
+              >
+                {stepLabels[step]}
               </span>
-              {isActive && (
-                <motion.div
-                  layoutId="activeStep"
-                  className="absolute inset-0 rounded-full bg-primary -z-10"
-                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                />
-              )}
-            </motion.div>
+            </div>
             {index < WIZARD_STEPS.length - 1 && (
               <div
                 className={cn(
-                  'w-8 h-0.5 mx-1 transition-colors duration-300',
-                  index < stepIndex ? 'bg-success' : 'bg-border'
+                  'flex-1 h-0.5 mx-4',
+                  index < stepIndex ? 'bg-foreground' : 'bg-border'
                 )}
               />
             )}

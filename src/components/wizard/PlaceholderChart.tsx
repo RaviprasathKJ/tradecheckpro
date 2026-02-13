@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 
 const generateMockData = (points: number = 20) => {
@@ -23,38 +22,39 @@ export function PlaceholderChart({ type = 'area', title, height = 200 }: Placeho
   const data = generateMockData();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.4 }}
-      className="bg-card rounded-xl border border-border p-4"
-    >
-      <h4 className="text-sm font-medium text-muted-foreground mb-4">{title}</h4>
+    <div className="rounded border border-border p-5">
+      <h4 className="text-sm font-medium text-muted-foreground mb-4 uppercase tracking-wide">{title}</h4>
       <ResponsiveContainer width="100%" height={height}>
         {type === 'area' ? (
           <AreaChart data={data}>
-            <defs>
-              <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={10} />
-            <YAxis stroke="hsl(var(--muted-foreground))" fontSize={10} />
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+            <XAxis 
+              dataKey="date" 
+              stroke="hsl(var(--muted-foreground))" 
+              fontSize={11}
+              tickLine={false}
+              axisLine={false}
+            />
+            <YAxis 
+              stroke="hsl(var(--muted-foreground))" 
+              fontSize={11}
+              tickLine={false}
+              axisLine={false}
+            />
             <Tooltip
               contentStyle={{
                 backgroundColor: 'hsl(var(--card))',
                 border: '1px solid hsl(var(--border))',
-                borderRadius: '8px',
+                borderRadius: '4px',
                 color: 'hsl(var(--foreground))',
+                fontSize: '13px',
               }}
             />
             <Area
               type="monotone"
               dataKey="value"
-              stroke="hsl(var(--primary))"
-              fill="url(#chartGradient)"
+              stroke="hsl(var(--foreground))"
+              fill="hsl(var(--foreground) / 0.1)"
               strokeWidth={2}
             />
             <Line
@@ -63,31 +63,44 @@ export function PlaceholderChart({ type = 'area', title, height = 200 }: Placeho
               stroke="hsl(var(--muted-foreground))"
               strokeDasharray="5 5"
               dot={false}
+              strokeWidth={1}
             />
           </AreaChart>
         ) : (
           <LineChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={10} />
-            <YAxis stroke="hsl(var(--muted-foreground))" fontSize={10} />
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+            <XAxis 
+              dataKey="date" 
+              stroke="hsl(var(--muted-foreground))" 
+              fontSize={11}
+              tickLine={false}
+              axisLine={false}
+            />
+            <YAxis 
+              stroke="hsl(var(--muted-foreground))" 
+              fontSize={11}
+              tickLine={false}
+              axisLine={false}
+            />
             <Tooltip
               contentStyle={{
                 backgroundColor: 'hsl(var(--card))',
                 border: '1px solid hsl(var(--border))',
-                borderRadius: '8px',
+                borderRadius: '4px',
                 color: 'hsl(var(--foreground))',
+                fontSize: '13px',
               }}
             />
             <Line
               type="monotone"
               dataKey="value"
-              stroke="hsl(var(--primary))"
+              stroke="hsl(var(--foreground))"
               strokeWidth={2}
               dot={false}
             />
           </LineChart>
         )}
       </ResponsiveContainer>
-    </motion.div>
+    </div>
   );
 }

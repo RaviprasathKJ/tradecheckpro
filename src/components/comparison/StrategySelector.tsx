@@ -1,5 +1,4 @@
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Repeat } from 'lucide-react';
+import { ChevronDown, ArrowLeftRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -33,30 +32,25 @@ export function StrategySelector({
   onSwap,
 }: StrategySelectorProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex items-center justify-center gap-4 p-4 bg-card rounded-xl border border-border"
-    >
-      {/* Strategy A Selector */}
+    <div className="flex items-center justify-center gap-4 p-5 rounded border border-border bg-card">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" className="min-w-[180px] justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-primary" />
+          <Button variant="outline" className="min-w-[200px] justify-between gap-2 h-12 text-base">
+            <div className="flex items-center gap-3">
+              <div className="w-3 h-3 rounded-full bg-foreground" />
               <span className="font-medium">{selectedA.name}</span>
             </div>
-            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+            <ChevronDown className="w-5 h-5 text-muted-foreground" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-[180px]">
+        <DropdownMenuContent align="start" className="w-[200px]">
           {strategies.map((strategy) => (
             <DropdownMenuItem
               key={strategy.id}
               onClick={() => onSelectA(strategy)}
               className={cn(
-                'cursor-pointer',
-                selectedA.id === strategy.id && 'bg-primary/10 text-primary'
+                'cursor-pointer text-base py-2.5',
+                selectedA.id === strategy.id && 'bg-foreground text-background'
               )}
             >
               {strategy.name}
@@ -65,37 +59,28 @@ export function StrategySelector({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* Swap Button */}
-      <motion.div whileHover={{ rotate: 180 }} transition={{ duration: 0.3 }}>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onSwap}
-          className="rounded-full bg-secondary hover:bg-accent"
-        >
-          <Repeat className="w-4 h-4" />
-        </Button>
-      </motion.div>
+      <Button variant="outline" size="icon" onClick={onSwap} className="rounded h-12 w-12">
+        <ArrowLeftRight className="w-5 h-5" />
+      </Button>
 
-      {/* Strategy B Selector */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" className="min-w-[180px] justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-success" />
+          <Button variant="outline" className="min-w-[200px] justify-between gap-2 h-12 text-base">
+            <div className="flex items-center gap-3">
+              <div className="w-3 h-3 rounded-full bg-muted-foreground" />
               <span className="font-medium">{selectedB.name}</span>
             </div>
-            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+            <ChevronDown className="w-5 h-5 text-muted-foreground" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-[180px]">
+        <DropdownMenuContent align="end" className="w-[200px]">
           {strategies.map((strategy) => (
             <DropdownMenuItem
               key={strategy.id}
               onClick={() => onSelectB(strategy)}
               className={cn(
-                'cursor-pointer',
-                selectedB.id === strategy.id && 'bg-success/10 text-success'
+                'cursor-pointer text-base py-2.5',
+                selectedB.id === strategy.id && 'bg-muted'
               )}
             >
               {strategy.name}
@@ -103,6 +88,6 @@ export function StrategySelector({
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
-    </motion.div>
+    </div>
   );
 }

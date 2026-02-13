@@ -1,73 +1,92 @@
-# Welcome to your Lovable project
+# TradeCheckPro
 
-## Project info
+Professional trading analytics and backtesting wizard built with React, TypeScript, and Vite.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Highlights
 
-## How can I edit this code?
+- Multi-format file upload: CSV, Excel (`.xlsx`, `.xls`), and JSON
+- Unified parsing utility returns `data`, `columns`, `rowCount`, `columnCount`, and `fileType`
+- Step-by-step backtest wizard: upload → strategy → split → regime → friction → report
+- Comparison page for evaluating multiple strategies
+- Professional light UI with black accents; no gradients/animations
+- Removed all Lovable branding and code
 
-There are several ways of editing your application.
+## Getting Started
 
-**Use Lovable**
+### Prerequisites
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- Node.js v18+ (recommended)
+- npm
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+### Installation
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
+# Clone the repository
 git clone <YOUR_GIT_URL>
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# Navigate to the project directory
+cd tradecheckpro
 
-# Step 3: Install the necessary dependencies.
-npm i
+# Install dependencies
+npm install
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Start the development server
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The application runs at `http://localhost:8080` (see `vite.config.ts`).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### Testing
 
-**Use GitHub Codespaces**
+```sh
+# Run the test suite
+npm test -- --run
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+# Watch mode
+npm run test:watch
+```
 
-## What technologies are used for this project?
+Vitest is used for testing. The test environment includes polyfills for `File.text()` and `File.arrayBuffer()` to support parsing in jsdom.
 
-This project is built with:
+## Available Scripts
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- `npm run dev` — Start development server
+- `npm run build` — Build for production
+- `npm run preview` — Preview production build
+- `npm run lint` — Run ESLint
+- `npm run test` — Run tests once
+- `npm run test:watch` — Run tests in watch mode
 
-## How can I deploy this project?
+## Tech Stack
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+- React + TypeScript + Vite
+- Tailwind CSS and shadcn/ui components
+- React Router
+- Zustand (client state)
+- TanStack Query (server state)
+- Recharts (charts)
+- xlsx (Excel parsing)
 
-## Can I connect a custom domain to my Lovable project?
+## Key Files
 
-Yes, you can!
+- `src/lib/fileParser.ts` — Unified parsers for CSV/Excel/JSON + helpers
+- `src/store/wizardStore.ts` — Zustand store and wizard state
+- `src/components/wizard/steps/UploadStep.tsx` — Upload UI with parsing and preview
+- `src/pages/Comparison.tsx` — Strategy comparison page
+- `index.html` — App shell; includes SVG favicon
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Project Structure
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+```
+src/
+├── components/          # UI components
+│   └── wizard/          # Backtest wizard components
+├── lib/                 # Utilities (parsers, helpers)
+├── pages/               # Route-level pages
+├── store/               # Zustand store(s)
+└── test/                # Vitest tests and setup
+```
+
+## License
+
+BSD 3-Clause — see `LICENSE`.

@@ -1,5 +1,4 @@
-import { motion } from 'framer-motion';
-import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface PerformanceMetric {
@@ -39,76 +38,56 @@ export function PerformanceTable({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="bg-card rounded-xl border border-border overflow-hidden"
-    >
+    <div className="rounded border border-border overflow-hidden bg-card">
       {/* Header */}
-      <div className="grid grid-cols-3 bg-secondary/50 border-b border-border">
-        <div className="p-4 text-sm font-semibold text-muted-foreground">
-          Metric
-        </div>
-        <div className="p-4 text-sm font-semibold text-center flex items-center justify-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-primary" />
+      <div className="grid grid-cols-3 bg-muted/50 border-b border-border">
+        <div className="p-4 text-sm font-medium text-muted-foreground uppercase tracking-wide">Metric</div>
+        <div className="p-4 text-sm font-medium text-center flex items-center justify-center gap-2 uppercase tracking-wide">
+          <div className="w-2.5 h-2.5 rounded-full bg-foreground" />
           {strategyAName}
         </div>
-        <div className="p-4 text-sm font-semibold text-center flex items-center justify-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-success" />
+        <div className="p-4 text-sm font-medium text-center flex items-center justify-center gap-2 uppercase tracking-wide">
+          <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground" />
           {strategyBName}
         </div>
       </div>
 
       {/* Rows */}
       {metrics.map((metric, index) => {
-        const winner = compareValues(
-          metric.strategyA,
-          metric.strategyB,
-          metric.higherIsBetter
-        );
+        const winner = compareValues(metric.strategyA, metric.strategyB, metric.higherIsBetter);
 
         return (
-          <motion.div
+          <div
             key={metric.label}
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: index * 0.05 }}
             className={cn(
-              'grid grid-cols-3 border-b border-border last:border-b-0 hover:bg-accent/30 transition-colors',
-              index % 2 === 0 ? 'bg-transparent' : 'bg-secondary/20'
+              'grid grid-cols-3 border-b border-border last:border-b-0',
+              index % 2 === 1 && 'bg-muted/30'
             )}
           >
-            <div className="p-4 text-sm text-muted-foreground font-medium">
-              {metric.label}
-            </div>
+            <div className="p-4 text-base text-muted-foreground">{metric.label}</div>
             <div
               className={cn(
-                'p-4 text-sm font-mono text-center flex items-center justify-center gap-2',
-                winner === 'a' && 'text-primary font-semibold',
+                'p-4 text-base font-mono text-center flex items-center justify-center gap-2',
+                winner === 'a' && 'text-foreground font-medium',
                 winner === 'b' && 'text-muted-foreground'
               )}
             >
               {formatValue(metric.strategyA, metric.unit)}
-              {winner === 'a' && (
-                <TrendingUp className="w-3 h-3 text-primary" />
-              )}
+              {winner === 'a' && <TrendingUp className="w-4 h-4" />}
             </div>
             <div
               className={cn(
-                'p-4 text-sm font-mono text-center flex items-center justify-center gap-2',
-                winner === 'b' && 'text-success font-semibold',
+                'p-4 text-base font-mono text-center flex items-center justify-center gap-2',
+                winner === 'b' && 'text-foreground font-medium',
                 winner === 'a' && 'text-muted-foreground'
               )}
             >
               {formatValue(metric.strategyB, metric.unit)}
-              {winner === 'b' && (
-                <TrendingUp className="w-3 h-3 text-success" />
-              )}
+              {winner === 'b' && <TrendingUp className="w-4 h-4" />}
             </div>
-          </motion.div>
+          </div>
         );
       })}
-    </motion.div>
+    </div>
   );
 }
