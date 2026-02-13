@@ -10,7 +10,10 @@ import {
 import { useWizardStore, FileType } from "@/store/wizardStore";
 import { cn } from "@/lib/utils";
 import { useRef, useState } from "react";
-import { parseFile, formatFileSize } from "@/lib/fileParser";
+import { uploadFile } from "@/lib/api-client";
+import { parseFile } from "@/lib/fileParser";
+
+const SAMPLE_ROW_LIMIT = 500;
 
 const FILE_FORMATS = [
   { id: "csv", label: "CSV", accept: ".csv", mimeTypes: ["text/csv"] },
@@ -44,24 +47,30 @@ export function UploadStep() {
     setUploadData({ error: null });
 
     try {
-      const result = await parseFile(file);
+      const [response, parsedSample] = await Promise.all([
+        uploadFile(file),
+        parseFile(file)
+          .then((result) => result.data.slice(0, SAMPLE_ROW_LIMIT))
+          .catch(() => null),
+      ]);
 
       setUploadData({
         fileName: file.name,
-        fileSize: formatFileSize(file.size),
+        uploadId: response.id,
+        fileSize: `${(file.size / 1024).toFixed(1)} KB`,
         fileObj: file,
-        fileType: result.fileType,
-        parsedData: result.data,
-        rowCount: result.rowCount,
-        columnCount: result.columnCount,
-        columns: result.columns,
+        fileType: response.fileType as FileType,
+        parsedData: parsedSample,
+        rowCount: response.rowCount,
+        columnCount: response.columnCount,
+        columns: response.columns,
         validated: true,
         error: null,
       });
     } catch (err) {
       setUploadData({
         fileName: file.name,
-        fileSize: formatFileSize(file.size),
+        fileSize: `${(file.size / 1024).toFixed(1)} KB`,
         fileObj: null,
         fileType: null,
         parsedData: null,
@@ -88,6 +97,7 @@ export function UploadStep() {
     setUploadData({
       fileObj: null,
       fileName: null,
+      uploadId: null,
       fileSize: null,
       fileType: null,
       parsedData: null,

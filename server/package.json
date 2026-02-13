@@ -1,0 +1,5 @@
+{
+  "name": "tradecheckpro-server",
+  "private": true,
+  "type": "module"
+}

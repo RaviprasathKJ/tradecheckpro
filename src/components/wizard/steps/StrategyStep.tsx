@@ -1,8 +1,9 @@
-import { TrendingUp, ArrowUpDown, BarChart3, Waves } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { useWizardStore } from '@/store/wizardStore';
-import { cn } from '@/lib/utils';
+import { TrendingUp, ArrowUpDown, BarChart3, Waves } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useWizardStore } from "@/store/wizardStore";
+import { cn } from "@/lib/utils";
+import { AIStrategyAssistant } from "@/components/ai/AIStrategyAssistant";
 
 const strategies = [
   { id: 'momentum', label: 'Momentum', icon: TrendingUp, description: 'Follow market trends' },
@@ -76,6 +77,8 @@ export function StrategyStep() {
             })}
           </div>
         </div>
+
+        <AIStrategyAssistant />
       </div>
     </div>
   );

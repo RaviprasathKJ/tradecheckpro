@@ -1,4 +1,12 @@
 import { create } from "zustand";
+import type {
+  RunCreatePayload,
+  RunStatusResponse,
+  StrategySuggestionResponse,
+  InterpretationResponse,
+  AIStrategySummary,
+  AIInterpretationThread,
+} from "@shared/types";
 
 export type WizardStep =
   | "upload"
@@ -27,6 +35,7 @@ interface WizardState {
   uploadData: {
     fileObj: File | null;
     fileName: string | null;
+    uploadId: string | null;
     fileSize: string | null;
     fileType: FileType;
     parsedData: Record<string, unknown>[] | null;
@@ -41,6 +50,8 @@ interface WizardState {
     id: string;
     name: string;
     type: string;
+    config: Record<string, unknown>;
+    aiSuggestion?: StrategySuggestionResponse | null;
   };
 
   splitData: {
@@ -67,7 +78,26 @@ interface WizardState {
   setRegimeData: (data: Partial<WizardState["regimeData"]>) => void;
   setFrictionData: (data: Partial<WizardState["frictionData"]>) => void;
 
-  getPayload: () => unknown;
+  runData: {
+    runId: string | null;
+    status: RunStatusResponse["status"] | null;
+    error: string | null;
+    metrics: Record<string, unknown> | null;
+    suggestions: string[];
+    aiStrategy: AIStrategySummary;
+    aiThreads: AIInterpretationThread[];
+    activeThreadId: string | null;
+    isSuggesting: boolean;
+    isInterpreting: boolean;
+    aiError: string | null;
+  };
+
+  setRunData: (data: Partial<WizardState["runData"]>) => void;
+  appendAIThread: (thread: AIInterpretationThread) => void;
+  updateAIThread: (id: string, response: InterpretationResponse) => void;
+  setAIActiveThread: (id: string | null) => void;
+
+  getPayload: () => RunCreatePayload;
 
   reset: () => void;
 }
@@ -80,6 +110,7 @@ export const useWizardStore = create<WizardState>((set, get) => ({
   uploadData: {
     fileObj: null,
     fileName: null,
+    uploadId: null,
     fileSize: null,
     fileType: null,
     parsedData: null,
@@ -94,6 +125,8 @@ export const useWizardStore = create<WizardState>((set, get) => ({
     id: "",
     name: "",
     type: "",
+    config: {},
+    aiSuggestion: null,
   },
 
   splitData: {
@@ -108,6 +141,23 @@ export const useWizardStore = create<WizardState>((set, get) => ({
   frictionData: {
     slippage: 0.1,
     commission: 0.01,
+  },
+
+  runData: {
+    runId: null,
+    status: null,
+    error: null,
+    metrics: null,
+    suggestions: [],
+    aiStrategy: {
+      recommendation: null,
+      lastUpdated: null,
+    },
+    aiThreads: [],
+    activeThreadId: null,
+    isSuggesting: false,
+    isInterpreting: false,
+    aiError: null,
   },
 
   goToStep: (step) => {
@@ -157,10 +207,32 @@ export const useWizardStore = create<WizardState>((set, get) => ({
   setFrictionData: (data) =>
     set((state) => ({ frictionData: { ...state.frictionData, ...data } })),
 
+  setRunData: (data) =>
+    set((state) => ({ runData: { ...state.runData, ...data } })),
+
+  appendAIThread: (thread) =>
+    set((state) => ({ runData: { ...state.runData, aiThreads: [...state.runData.aiThreads, thread] } })),
+
+  updateAIThread: (id, response) =>
+    set((state) => ({
+      runData: {
+        ...state.runData,
+        aiThreads: state.runData.aiThreads.map((thread) =>
+          thread.id === id ? { ...thread, response } : thread,
+        ),
+      },
+    })),
+
+  setAIActiveThread: (id) =>
+    set((state) => ({ runData: { ...state.runData, activeThreadId: id } })),
+
   getPayload: () => {
     const state = get();
+    if (!state.uploadData.uploadId) {
+      throw new Error("Upload data missing");
+    }
     return {
-      upload: state.uploadData,
+      uploadId: state.uploadData.uploadId,
       strategy: state.strategyData,
       split: state.splitData,
       regime: state.regimeData,
@@ -176,6 +248,7 @@ export const useWizardStore = create<WizardState>((set, get) => ({
       uploadData: {
         fileObj: null,
         fileName: null,
+        uploadId: null,
         fileSize: null,
         fileType: null,
         parsedData: null,
@@ -185,10 +258,23 @@ export const useWizardStore = create<WizardState>((set, get) => ({
         validated: false,
         error: null,
       },
-      strategyData: { id: "", name: "", type: "" },
+      strategyData: { id: "", name: "", type: "", config: {}, aiSuggestion: null },
       splitData: { trainRatio: 70, testRatio: 30 },
       regimeData: { regime: "bull" },
       frictionData: { slippage: 0.1, commission: 0.01 },
+      runData: {
+        runId: null,
+        status: null,
+        error: null,
+        metrics: null,
+        suggestions: [],
+        aiStrategy: { recommendation: null, lastUpdated: null },
+        aiThreads: [],
+        activeThreadId: null,
+        isSuggesting: false,
+        isInterpreting: false,
+        aiError: null,
+      },
     }),
 }));
 

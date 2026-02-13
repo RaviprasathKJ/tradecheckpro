@@ -1,9 +1,24 @@
-import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useWizardStore, WIZARD_STEPS } from '@/store/wizardStore';
+import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useWizardStore, WIZARD_STEPS } from "@/store/wizardStore";
+import { useMutation } from "@tanstack/react-query";
+import { createRun } from "@/lib/api-client";
+import { useState } from "react";
+import type { RunCreatePayload } from "@shared/types";
 
 export function WizardNavigation() {
-  const { stepIndex, nextStep, prevStep, reset } = useWizardStore();
+  const { stepIndex, nextStep, prevStep, reset, getPayload } = useWizardStore();
+  const [runId, setRunId] = useState<string | null>(null);
+  const runMutation = useMutation({
+    mutationFn: async () => {
+      const payload: RunCreatePayload = getPayload();
+      return createRun(payload);
+    },
+    onSuccess: (data) => {
+      setRunId(data.id);
+      nextStep();
+    },
+  });
   
   const isFirstStep = stepIndex === 0;
   const isLastStep = stepIndex === WIZARD_STEPS.length - 1;
@@ -30,8 +45,12 @@ export function WizardNavigation() {
           Start Over
         </Button>
       ) : (
-        <Button onClick={nextStep} className="gap-2 h-11 px-5 text-base bg-foreground text-background hover:bg-foreground/90">
-          Next
+        <Button
+          onClick={() => runMutation.mutate()}
+          disabled={runMutation.status === "pending"}
+          className="gap-2 h-11 px-5 text-base bg-foreground text-background hover:bg-foreground/90"
+        >
+          {runMutation.status === "pending" ? "Starting" : "Next"}
           <ArrowRight className="w-4 h-4" />
         </Button>
       )}

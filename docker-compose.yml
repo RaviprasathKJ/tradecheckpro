@@ -1,0 +1,99 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tradecheckpro
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  ai-service:
+    build:
+      context: ./ai-service
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:?set in .env}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      PORT: 8081
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    command: npm run server
+    depends_on:
+      - postgres
+      - redis
+      - ai-service
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/tradecheckpro
+      REDIS_URL: redis://redis:6379
+      PORT: 4000
+      NODE_ENV: development
+      STORAGE_DIR: /app/storage
+      CORS_ORIGIN: http://localhost:5173
+      AI_SERVICE_URL: http://ai-service:8081
+      GROQ_API_KEY: ${GROQ_API_KEY:?set in .env}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+    volumes:
+      - ./server:/app/server
+      - ./shared:/app/shared
+      - ./storage:/app/storage
+      - ./prisma:/app/prisma
+    ports:
+      - "4000:4000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    command: npm run worker
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/tradecheckpro
+      REDIS_URL: redis://redis:6379
+      NODE_ENV: development
+      STORAGE_DIR: /app/storage
+    volumes:
+      - ./server:/app/server
+      - ./shared:/app/shared
+      - ./storage:/app/storage
+      - ./prisma:/app/prisma
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    command: npm run dev -- --host 0.0.0.0 --port 5173
+    depends_on:
+      - server
+    environment:
+      VITE_API_URL: http://server:4000
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres-data:
