@@ -1,13 +1,14 @@
-import { useWizardStore } from '@/store/wizardStore';
-import { StepIndicator } from './StepIndicator';
-import { WizardNavigation } from './WizardNavigation';
-import { UploadStep } from './steps/UploadStep';
-import { StrategyStep } from './steps/StrategyStep';
-import { SplitStep } from './steps/SplitStep';
-import { RegimeStep } from './steps/RegimeStep';
-import { FrictionStep } from './steps/FrictionStep';
-import { ReportStep } from './steps/ReportStep';
-import { BarChart2 } from 'lucide-react';
+import { useWizardStore } from "@/store/wizardStore";
+import { StepIndicator } from "./StepIndicator";
+import { WizardNavigation } from "./WizardNavigation";
+import { UploadStep } from "./steps/UploadStep";
+import { StrategyStep } from "./steps/StrategyStep";
+import { SplitStep } from "./steps/SplitStep";
+import { RegimeStep } from "./steps/RegimeStep";
+import { FrictionStep } from "./steps/FrictionStep";
+import { ReportStep } from "./steps/ReportStep";
+import { BarChart2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const stepComponents = {
   upload: UploadStep,
@@ -21,9 +22,10 @@ const stepComponents = {
 export function WizardContainer() {
   const { currentStep, stepIndex } = useWizardStore();
   const StepComponent = stepComponents[currentStep];
+  const isReportStep = currentStep === "report";
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-muted/30 flex flex-col">
       {/* Header */}
       <header className="border-b border-border bg-card sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-8">
@@ -49,10 +51,23 @@ export function WizardContainer() {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-2xl mx-auto w-full px-8 py-10">
-        <div className="bg-card rounded border border-border p-8 min-h-[520px] flex flex-col shadow-sm">
-          <StepComponent />
-          <WizardNavigation />
+      <main className={cn("flex-1 w-full px-6 py-10", isReportStep ? "bg-transparent" : "")}>
+        <div className={cn("w-full mx-auto", isReportStep ? "max-w-6xl" : "max-w-3xl")}
+        >
+          <div
+            className={cn(
+              "rounded-xl border border-border bg-card shadow-sm",
+              isReportStep ? "p-0 border-transparent bg-transparent shadow-none" : "p-8 min-h-[520px]",
+            )}
+          >
+            <StepComponent />
+            {!isReportStep && <WizardNavigation />}
+          </div>
+          {isReportStep && (
+            <div className="mt-6">
+              <WizardNavigation />
+            </div>
+          )}
         </div>
       </main>
 

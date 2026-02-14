@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     app_name: str = "TradeCheck AI Service"
     api_prefix: str = "/api"
     GROQ_API_KEY: str
-    groq_model: str = "llama-3.1-70b-versatile"
+    groq_model: str = "groq/compound"
     log_level: str = "INFO"
 
 

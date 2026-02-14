@@ -57,6 +57,9 @@ interface WizardState {
   splitData: {
     trainRatio: number;
     testRatio: number;
+    walkForwardEnabled: boolean;
+    walkForwardFolds: number;
+    anchoredWalkForward: boolean;
   };
 
   regimeData: {
@@ -66,6 +69,11 @@ interface WizardState {
   frictionData: {
     slippage: number;
     commission: number;
+    // Indian market specific frictions (per research paper Table I)
+    stt: number;
+    stampDuty: number;
+    gst: number;
+    exchangeFees: number;
   };
 
   goToStep: (step: WizardStep) => void;
@@ -132,15 +140,23 @@ export const useWizardStore = create<WizardState>((set, get) => ({
   splitData: {
     trainRatio: 70,
     testRatio: 30,
+    walkForwardEnabled: false,
+    walkForwardFolds: 5,
+    anchoredWalkForward: false,
   },
 
   regimeData: {
     regime: "bull",
   },
 
+  // Default Indian market friction values per research paper Table I
   frictionData: {
-    slippage: 0.1,
-    commission: 0.01,
+    slippage: 0.1,        // 0.1% slippage
+    commission: 0.03,     // 0.03% brokerage (typical discount broker)
+    stt: 0.1,             // 0.1% STT for delivery trades
+    stampDuty: 0.015,     // 0.015% stamp duty (varies by state)
+    gst: 18,              // 18% GST on brokerage
+    exchangeFees: 0.00325, // NSE transaction charges
   },
 
   runData: {
@@ -259,9 +275,22 @@ export const useWizardStore = create<WizardState>((set, get) => ({
         error: null,
       },
       strategyData: { id: "", name: "", type: "", config: {}, aiSuggestion: null },
-      splitData: { trainRatio: 70, testRatio: 30 },
+      splitData: { 
+        trainRatio: 70, 
+        testRatio: 30,
+        walkForwardEnabled: false,
+        walkForwardFolds: 5,
+        anchoredWalkForward: false,
+      },
       regimeData: { regime: "bull" },
-      frictionData: { slippage: 0.1, commission: 0.01 },
+      frictionData: { 
+        slippage: 0.1, 
+        commission: 0.03,
+        stt: 0.1,
+        stampDuty: 0.015,
+        gst: 18,
+        exchangeFees: 0.00325,
+      },
       runData: {
         runId: null,
         status: null,

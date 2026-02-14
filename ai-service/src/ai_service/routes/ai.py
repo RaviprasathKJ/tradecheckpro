@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
+from uuid import uuid4
 
 from ..agents import build_interpret_graph, build_strategy_graph
 from ..config import settings
@@ -28,7 +29,10 @@ async def suggest_strategy(
     try:
         data_dicts = [point.model_dump() for point in payload.data]
         characteristics = analyze_market_patterns(data_dicts)
-        result = strategy_graph.invoke({"characteristics": characteristics})
+        result = strategy_graph.invoke(
+            {"characteristics": characteristics},
+            config={"configurable": {"thread_id": f"suggest-{uuid4()}"}},
+        )
         output = result.get("result") or {}
 
         return StrategySuggestionResponse(
@@ -48,7 +52,10 @@ async def interpret_results(payload: InterpretationRequest) -> InterpretationRes
     try:
         summary = summarize_metrics(payload.metrics)
         state = {"summary": summary, "query": payload.query}
-        result = interpret_graph.invoke(state)
+        result = interpret_graph.invoke(
+            state,
+            config={"configurable": {"thread_id": f"interpret-{uuid4()}"}},
+        )
         output = result.get("result") or {}
 
         return InterpretationResponse(

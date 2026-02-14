@@ -7,16 +7,21 @@ const envSchema = z.object({
   DATABASE_URL: z.string().url(),
   REDIS_URL: z.string().url(),
   PORT: z.string().default("4000"),
-  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  NODE_ENV: z
+    .enum(["development", "production", "test"])
+    .default("development"),
   STORAGE_DIR: z.string().default("./storage"),
   CORS_ORIGIN: z.string().default("http://localhost:5173"),
-  AI_SERVICE_URL: z.string().url().default("http://ai-service:8081"),
+  AI_SERVICE_URL: z.string().url().default("http://localhost:8081"),
 });
 
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  console.error("Invalid environment variables", parsed.error.flatten().fieldErrors);
+  console.error(
+    "Invalid environment variables",
+    parsed.error.flatten().fieldErrors,
+  );
   process.exit(1);
 }
 

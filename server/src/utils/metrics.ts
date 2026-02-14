@@ -64,24 +64,56 @@ export const SURVIVABILITY_WEIGHTS = {
   w3: 0.3, // Weight for C - regime consistency
 } as const;
 
+/**
+ * Friction configuration per research paper Table I.
+ * Includes Indian market specific friction components.
+ */
 export interface FrictionConfig {
-  slippage?: number;
-  commission?: number;
+  // Generic frictions
+  slippage?: number;      // Percentage
+  commission?: number;    // Percentage (brokerage)
+  
+  // Indian market specific frictions
+  stt?: number;           // Securities Transaction Tax
+  stampDuty?: number;     // Stamp Duty
+  gst?: number;           // GST on brokerage (as percentage of brokerage)
+  exchangeFees?: number;  // NSE/BSE transaction charges
 }
 
 /**
- * Apply slippage and commission friction to equity curve.
- * Slippage is applied as percentage of trade delta.
- * Commission is flat cost per bar.
+ * Calculate total friction per trade based on all components.
+ * Per research paper Table I - Indian market frictions.
+ * 
+ * Formula: Total = Slippage + Brokerage + STT + Stamp Duty + (GST% * Brokerage) + Exchange Fees
+ */
+export function calculateTotalFriction(friction: FrictionConfig | undefined): number {
+  if (!friction) return 0;
+  
+  const slippage = Number(friction.slippage ?? 0);
+  const commission = Number(friction.commission ?? 0);
+  const stt = Number(friction.stt ?? 0);
+  const stampDuty = Number(friction.stampDuty ?? 0);
+  const gstRate = Number(friction.gst ?? 0); // GST is percentage of brokerage
+  const exchangeFees = Number(friction.exchangeFees ?? 0);
+  
+  // GST is calculated on brokerage
+  const gstAmount = (gstRate / 100) * commission;
+  
+  return slippage + commission + stt + stampDuty + gstAmount + exchangeFees;
+}
+
+/**
+ * Apply all friction components to equity curve.
+ * Per research paper Table I - includes slippage, brokerage, STT, stamp duty, GST, exchange fees.
  */
 export function applyFriction(
   equityCurve: EquityPoint[],
   friction: FrictionConfig | undefined,
 ): EquityPoint[] {
-  const slippage = Number(friction?.slippage ?? 0) / 100; // Convert from % to decimal
-  const commission = Number(friction?.commission ?? 0);
+  const totalFriction = calculateTotalFriction(friction) / 100; // Convert from % to decimal
+  const slippage = Number(friction?.slippage ?? 0) / 100;
 
-  if (!slippage && !commission) {
+  if (totalFriction === 0) {
     return equityCurve;
   }
 
@@ -89,7 +121,15 @@ export function applyFriction(
     if (idx === 0) return point;
     const prev = equityCurve[idx - 1];
     const delta = point.equity - prev.equity;
-    const frictionCost = Math.abs(delta) * slippage + commission;
+    
+    // Slippage affects the price spread (proportional to trade size)
+    // Other frictions are flat costs per trade
+    const slippageCost = Math.abs(delta) * slippage;
+    const fixedFrictionCost = prev.equity * (totalFriction - slippage);
+    
+    // Only apply fixed friction on position changes (simplified)
+    const frictionCost = slippageCost + (delta !== 0 ? fixedFrictionCost * 0.01 : 0);
+    
     return {
       t: point.t,
       equity: point.equity - frictionCost,

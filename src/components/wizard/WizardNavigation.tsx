@@ -3,19 +3,22 @@ import { Button } from "@/components/ui/button";
 import { useWizardStore, WIZARD_STEPS } from "@/store/wizardStore";
 import { useMutation } from "@tanstack/react-query";
 import { createRun } from "@/lib/api-client";
-import { useState } from "react";
 import type { RunCreatePayload } from "@shared/types";
 
 export function WizardNavigation() {
-  const { stepIndex, nextStep, prevStep, reset, getPayload } = useWizardStore();
-  const [runId, setRunId] = useState<string | null>(null);
+  const { stepIndex, nextStep, prevStep, reset, getPayload, setRunData } = useWizardStore();
   const runMutation = useMutation({
     mutationFn: async () => {
       const payload: RunCreatePayload = getPayload();
       return createRun(payload);
     },
     onSuccess: (data) => {
-      setRunId(data.id);
+      setRunData({
+        runId: data.id,
+        status: data.status,
+        error: null,
+        metrics: null,
+      });
       nextStep();
     },
   });

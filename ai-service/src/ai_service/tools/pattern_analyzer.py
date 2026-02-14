@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
-from typing import Dict, List
+from typing import Dict, List, Union, Any
 
 import numpy as np
 import pandas as pd
 
 
 def _compute_returns(df: pd.DataFrame) -> pd.Series:
-    return df["close"].pct_change().fillna(0)
+    series: Any = df["close"].pct_change().fillna(0)
+    if isinstance(series, pd.DataFrame):
+        return series.iloc[:, 0]
+    if isinstance(series, pd.Series):
+        return series
+    raise ValueError("Unable to compute returns series")
 
 
 def _compute_trend_strength(returns: pd.Series) -> float:
@@ -29,8 +34,8 @@ def _compute_mean_reversion(returns: pd.Series) -> float:
     return float(reversion_score)
 
 
-def _compute_volatility_profile(returns: pd.Series) -> Dict[str, float]:
-    realized_vol = returns.std() * np.sqrt(252)
+def _compute_volatility_profile(returns: pd.Series) -> Dict[str, Union[float, str]]:
+    realized_vol = float(returns.std() * np.sqrt(252))
     high_vol_threshold = 0.3
     low_vol_threshold = 0.15
     if realized_vol > high_vol_threshold:
@@ -42,7 +47,9 @@ def _compute_volatility_profile(returns: pd.Series) -> Dict[str, float]:
     return {"volatility": realized_vol, "profile": profile}
 
 
-def analyze_market_patterns(data: List[Dict[str, float]]) -> Dict[str, float | str]:
+def analyze_market_patterns(
+    data: List[Dict[str, Union[float, int, str]]],
+) -> Dict[str, Union[float, str, int]]:
     if len(data) < 30:
         return {
             "momentum_score": 0.0,

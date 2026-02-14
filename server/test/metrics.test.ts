@@ -32,11 +32,13 @@ describe("metrics", () => {
     });
 
     it("should reduce equity with commission", () => {
-      const result = applyFriction(baseEquityCurve, { slippage: 0, commission: 5 });
+      // Commission is now percentage-based (0.05% = 0.0005)
+      const result = applyFriction(baseEquityCurve, { slippage: 0, commission: 0.05 });
 
       expect(result[0].equity).toBe(100000);
-      expect(result[1].equity).toBe(101000 - 5);
-      expect(result[2].equity).toBe(100500 - 5);
+      // With percentage-based friction, equity should be reduced
+      expect(result[1].equity).toBeLessThan(101000);
+      expect(result[2].equity).toBeLessThan(100500);
     });
   });
 

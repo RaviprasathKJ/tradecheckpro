@@ -1,22 +1,48 @@
 export interface StrategyInput {
   id?: string;
   name: string;
-  type: string;
+  type: string;  // 'momentum' | 'mean-reversion' | 'breakout' | 'volatility' | 'random-forest'
   config: Record<string, unknown>;
 }
 
+/**
+ * Split configuration with optional walk-forward validation settings.
+ * Per research paper Section IV.C - Walk-forward technique.
+ */
 export interface SplitInput {
   trainRatio: number;
   testRatio: number;
+  
+  // Walk-forward validation settings
+  walkForwardEnabled?: boolean;
+  walkForwardFolds?: number;      // Number of rolling windows (default: 5)
+  anchoredWalkForward?: boolean;  // If true, training window grows; if false, rolling window
 }
 
 export interface RegimeInput {
   regime: string;
 }
 
+/**
+ * Friction configuration per research paper Table I.
+ * Indian market friction components:
+ * - Brokerage (Fixed/Variable)
+ * - STT (Securities Transaction Tax - Turnover Tax)
+ * - Stamp Duty (Transaction Tax)
+ * - GST (Goods & Services Tax on brokerage)
+ * - Exchange Fees (NSE/BSE transaction charges)
+ * - Slippage (Price spread during execution)
+ */
 export interface FrictionInput {
-  slippage: number;
-  commission: number;
+  // Generic frictions
+  slippage: number;      // Percentage - price spread during execution
+  commission: number;    // Percentage - brokerage fee
+  
+  // Indian market specific frictions (per research paper Table I)
+  stt?: number;           // Securities Transaction Tax (0.1% for delivery, 0.025% for intraday)
+  stampDuty?: number;     // Stamp Duty (varies by state, ~0.003% to 0.015%)
+  gst?: number;           // GST on brokerage (18% of brokerage)
+  exchangeFees?: number;  // NSE/BSE transaction charges (~0.00325%)
 }
 
 export interface RunCreatePayload {
