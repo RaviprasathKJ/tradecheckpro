@@ -1,7 +1,7 @@
 export interface StrategyInput {
   id?: string;
   name: string;
-  type: string;  // 'momentum' | 'mean-reversion' | 'breakout' | 'volatility' | 'random-forest'
+  type: string; // 'momentum' | 'mean-reversion' | 'breakout' | 'volatility' | 'random-forest'
   config: Record<string, unknown>;
 }
 

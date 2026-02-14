@@ -8,16 +8,14 @@
     "resolveJsonModule": true,
     "strict": true,
     "skipLibCheck": true,
-    "outDir": "server/dist",
-    "baseUrl": "./",
+    "outDir": "dist",
+    "baseUrl": ".",
     "paths": {
-      "@server/*": ["server/src/*"],
-      "@shared/*": ["shared/*"]
+      "@server/*": ["./src/*"],
+      "@shared/*": ["../../packages/shared/*"]
     },
-    "types": [
-      "node"
-    ]
+    "types": ["node"]
   },
-  "include": ["server/src", "shared"],
+  "include": ["src", "../../packages/shared"],
   "exclude": ["node_modules", "dist"]
 }

@@ -5,7 +5,7 @@ config();
 
 const envSchema = z.object({
   DATABASE_URL: z.string().url(),
-  REDIS_URL: z.string().url(),
+  REDIS_URL: z.string().url().optional().or(z.literal("")),
   PORT: z.string().default("4000"),
   NODE_ENV: z
     .enum(["development", "production", "test"])
@@ -25,4 +25,7 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env = parsed.data;
+export const env = {
+  ...parsed.data,
+  REDIS_URL: parsed.data.REDIS_URL || undefined,
+};

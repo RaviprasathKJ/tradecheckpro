@@ -1,8 +1,9 @@
 {
-  "name": "vite_react_shadcn_ts",
+  "name": "tradecheckpro",
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -11,14 +12,14 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:server": "vitest run --config vitest.server.config.ts",
-    "test:server:watch": "vitest --config vitest.server.config.ts",
-    "test:all": "vitest run && vitest run --config vitest.server.config.ts",
-    "server:dev": "tsx watch server/src/index.ts",
-    "server": "tsx server/src/index.ts",
-    "worker": "tsx server/src/worker.ts",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev"
+    "test:server": "vitest run --config apps/api/vitest.config.ts",
+    "test:server:watch": "vitest --config apps/api/vitest.config.ts",
+    "test:all": "vitest run && vitest run --config apps/api/vitest.config.ts",
+    "server:dev": "tsx watch apps/api/src/index.ts",
+    "server": "tsx apps/api/src/index.ts",
+    "worker": "tsx apps/api/src/worker.ts",
+    "prisma:generate": "prisma generate --schema apps/api/prisma/schema.prisma",
+    "prisma:migrate": "prisma migrate dev --schema apps/api/prisma/schema.prisma"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

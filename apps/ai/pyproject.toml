@@ -1,4 +1,4 @@
-[project]
+\[project]
 name = "ai-service"
 version = "0.1.0"
 description = "Add your description here"
@@ -20,9 +20,8 @@ dependencies = [
     "uvicorn[standard]>=0.40.0",
 ]
 
-[project.scripts]
-ai-service = "ai_service:main"
+\[project.scripts]
 
-[build-system]
+\[build-system]
 requires = ["uv_build>=0.9.16,<0.10.0"]
 build-backend = "uv_build"

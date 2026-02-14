@@ -1,0 +1,6 @@
+{
+  "name": "@tradecheck/shared",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "types.ts"
+}

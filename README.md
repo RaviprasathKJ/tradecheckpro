@@ -123,22 +123,27 @@ npm run prisma:migrate
 
 ## Key Files
 
-- `src/lib/fileParser.ts` — Unified parsers for CSV/Excel/JSON + helpers
-- `src/store/wizardStore.ts` — Zustand store and wizard state
-- `src/components/wizard/steps/UploadStep.tsx` — Upload UI with parsing and preview
-- `src/pages/Comparison.tsx` — Strategy comparison page
-- `index.html` — App shell; includes SVG favicon
+- `apps/web/src/lib/fileParser.ts` — Unified parsers for CSV/Excel/JSON + helpers
+- `apps/web/src/store/wizardStore.ts` — Zustand store and wizard state
+- `apps/web/src/components/wizard/steps/UploadStep.tsx` — Upload UI with parsing and preview
+- `apps/web/src/pages/Comparison.tsx` — Strategy comparison page
+- `apps/api/src/routes/uploads.ts` — Upload API endpoint
+- `apps/api/src/routes/runs.ts` — Backtest queue enqueuing & status
+- `packages/shared/types.ts` — Contracts shared between apps
 
 ## Project Structure
 
 ```
-src/
-├── components/          # UI components
-│   └── wizard/          # Backtest wizard components
-├── lib/                 # Utilities (parsers, helpers)
-├── pages/               # Route-level pages
-├── store/               # Zustand store(s)
-└── test/                # Vitest tests and setup
+apps/
+├── web/         # React + Vite front-end
+├── api/         # Node/Express + BullMQ back-end
+└── ai/          # FastAPI AI assistants
+
+packages/
+└── shared/      # Cross-application TypeScript types
+
+storage/         # Uploads + generated reports (gitignored)
+dist/            # Front-end build output
 ```
 
 ## License

@@ -1,9 +1,10 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../prisma.js";
-import { RunStatusResponse, RunCreatePayload } from "../../../shared/types.js";
-import { backtestQueue } from "../queue.js";
+import { RunStatusResponse, RunCreatePayload } from "@shared/types";
+import { getBacktestQueue } from "../queue.js";
+import { logger } from "../logger.js";
 
 const RunCreateSchema = z.object({
   uploadId: z.string(),
@@ -28,7 +29,7 @@ const RunCreateSchema = z.object({
 
 export const runsRouter = Router();
 
-runsRouter.post("/", async (req, res) => {
+runsRouter.post("/", async (req: Request, res: Response) => {
   const parsed = RunCreateSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ message: "Invalid payload", errors: parsed.error.format() });
@@ -43,7 +44,12 @@ runsRouter.post("/", async (req, res) => {
     },
   });
 
-  await backtestQueue.add("run", { runId: run.id });
+  const queue = getBacktestQueue();
+  if (queue) {
+    await queue.add("run", { runId: run.id });
+  } else {
+    logger.warn({ runId: run.id }, "No queue connection, run enqueued in DB only");
+  }
 
   const response: RunStatusResponse = {
     id: run.id,
@@ -53,7 +59,7 @@ runsRouter.post("/", async (req, res) => {
   res.status(201).json(response);
 });
 
-runsRouter.get("/:id", async (req, res) => {
+runsRouter.get("/:id", async (req: Request, res: Response) => {
   const run = await prisma.run.findUnique({ where: { id: req.params.id } });
   if (!run) {
     return res.status(404).json({ message: "Run not found" });
