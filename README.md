@@ -17,6 +17,7 @@ Professional trading analytics and backtesting wizard built with React, TypeScri
 
 - Node.js v18+ (recommended)
 - npm
+- Docker + Docker Compose (for the full stack setup)
 
 ### Installation
 
@@ -36,6 +37,38 @@ npm run dev
 
 The application runs at `http://localhost:8080` (see `vite.config.ts`).
 
+### Run the full stack with Docker Compose
+
+```sh
+docker compose up --build
+```
+
+Services:
+
+- Frontend (Vite): http://localhost:5173
+- Node API: http://localhost:4000
+- AI FastAPI service: http://localhost:8081
+- Postgres: localhost:5432
+- Redis: localhost:6379
+
+> Set `OPENAI_API_KEY` (and optional `OPENAI_MODEL`) in your `.env` before running Compose.
+
+### Run the full stack with Docker Compose
+
+```sh
+docker compose up --build
+```
+
+Services:
+
+- Frontend (Vite): http://localhost:5173
+- Node API: http://localhost:4000
+- AI FastAPI service: http://localhost:8081
+- Postgres: localhost:5432
+- Redis: localhost:6379
+
+> Set `OPENAI_API_KEY` (and optional `OPENAI_MODEL`) in your `.env` before running Compose.
+
 ### Testing
 
 ```sh
@@ -48,6 +81,24 @@ npm run test:watch
 
 Vitest is used for testing. The test environment includes polyfills for `File.text()` and `File.arrayBuffer()` to support parsing in jsdom.
 
+## Backend (WIP)
+
+The repository now includes a Node/Express backend scaffold under `server/` with Prisma (Postgres) and BullMQ. See `plans.md` for the roadmap.
+
+### Backend prerequisites
+
+- Postgres running locally (see `.env.example` for connection string format)
+- Redis for the BullMQ queue
+- Run `npm run prisma:generate` after editing `prisma/schema.prisma`
+
+### Backend scripts
+
+```
+npm run server:dev   # start Express API with tsx watch
+npm run worker       # start BullMQ worker process
+npm run prisma:migrate
+```
+
 ## Available Scripts
 
 - `npm run dev` — Start development server
@@ -56,6 +107,9 @@ Vitest is used for testing. The test environment includes polyfills for `File.te
 - `npm run lint` — Run ESLint
 - `npm run test` — Run tests once
 - `npm run test:watch` — Run tests in watch mode
+- `npm run server:dev` — Run backend API with watch mode
+- `npm run worker` — Run BullMQ worker (stub)
+- `npm run prisma:migrate` — Run Prisma migration in dev
 
 ## Tech Stack
 
@@ -69,22 +123,27 @@ Vitest is used for testing. The test environment includes polyfills for `File.te
 
 ## Key Files
 
-- `src/lib/fileParser.ts` — Unified parsers for CSV/Excel/JSON + helpers
-- `src/store/wizardStore.ts` — Zustand store and wizard state
-- `src/components/wizard/steps/UploadStep.tsx` — Upload UI with parsing and preview
-- `src/pages/Comparison.tsx` — Strategy comparison page
-- `index.html` — App shell; includes SVG favicon
+- `apps/web/src/lib/fileParser.ts` — Unified parsers for CSV/Excel/JSON + helpers
+- `apps/web/src/store/wizardStore.ts` — Zustand store and wizard state
+- `apps/web/src/components/wizard/steps/UploadStep.tsx` — Upload UI with parsing and preview
+- `apps/web/src/pages/Comparison.tsx` — Strategy comparison page
+- `apps/api/src/routes/uploads.ts` — Upload API endpoint
+- `apps/api/src/routes/runs.ts` — Backtest queue enqueuing & status
+- `packages/shared/types.ts` — Contracts shared between apps
 
 ## Project Structure
 
 ```
-src/
-├── components/          # UI components
-│   └── wizard/          # Backtest wizard components
-├── lib/                 # Utilities (parsers, helpers)
-├── pages/               # Route-level pages
-├── store/               # Zustand store(s)
-└── test/                # Vitest tests and setup
+apps/
+├── web/         # React + Vite front-end
+├── api/         # Node/Express + BullMQ back-end
+└── ai/          # FastAPI AI assistants
+
+packages/
+└── shared/      # Cross-application TypeScript types
+
+storage/         # Uploads + generated reports (gitignored)
+dist/            # Front-end build output
 ```
 
 ## License

@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Upload {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  filename    String
+  fileType    String
+  sizeBytes   Int
+  columns     String[]
+  rowCount    Int
+  columnCount Int
+  storagePath String
+  status      UploadStatus @default(PROCESSED)
+  error       String?
+  runs        Run[]
+}
+
+model Run {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  uploadId    String
+  upload      Upload   @relation(fields: [uploadId], references: [id])
+  strategyId  String?
+  strategy    Strategy? @relation(fields: [strategyId], references: [id])
+  params      Json
+  status      RunStatus @default(QUEUED)
+  error       String?
+  metrics     Json?
+  equityCurve Json?
+  reportPath  String?
+
+  @@index([uploadId])
+  @@index([strategyId])
+}
+
+model Strategy {
+  id        String   @id @default(cuid())
+  name      String
+  type      String
+  config    Json
+  createdAt DateTime @default(now())
+  runs      Run[]
+}
+
+enum UploadStatus {
+  PROCESSED
+  FAILED
+}
+
+enum RunStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}

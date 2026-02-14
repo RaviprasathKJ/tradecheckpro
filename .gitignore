@@ -11,6 +11,11 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+storage/
+ai-service/.venv/
+resarchpaper.txt
+__pycache__
 
 # Editor directories and files
 .vscode/*
